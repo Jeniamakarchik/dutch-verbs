@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<title>Dutch irregular verbs</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1a33);--ink:light-dark(#1b2440,#eef2fb);--mut:light-dark(#6b7590,#9aa6c4);--line:light-dark(#e3e7f0,#24345a);--card:light-dark(#f4f6fb,#16264a);--or:#ff7a00;--or2:#d45f00;--bl:light-dark(#1f4fa3,#7fa8ff);--ok:#24a148;--okbg:light-dark(#dcf6e3,#103a22);--okink:light-dark(#137a33,#7fe09d);--no:#e5484d;--nobg:light-dark(#ffe1e1,#4a1619);--noink:light-dark(#c22f35,#ff9b9e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 17px/1.45 ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
+.btn{display:block;width:100%;min-height:54px;border-radius:16px;background:var(--or);color:#fff;font-weight:900;font-size:18px;letter-spacing:.02em;box-shadow:0 4px 0 var(--or2);transition:transform .06s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--or2)}
+.btn:disabled{background:var(--line);color:var(--mut);box-shadow:0 4px 0 light-dark(#cfd5e3,#1a2848);cursor:default}
+.ghost{background:transparent;color:var(--bl);box-shadow:none;border:2px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#app{display:flex;flex-direction:column;height:100dvh;max-width:600px;margin:0 auto}
+.top{display:flex;align-items:center;gap:14px;padding:14px 18px 6px}
+.icon{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;color:var(--mut)}
+.icon svg{width:26px;height:26px}
+.track{flex:1;height:16px;border-radius:99px;background:var(--line);overflow:hidden}
+.track i{display:block;height:100%;width:0;border-radius:99px;background:var(--or);transition:width .35s}
+.streak{display:flex;align-items:center;gap:4px;font-weight:900;color:var(--or);font-size:18px}
+.streak svg{width:22px;height:22px}
+.streak.off{color:var(--mut)}
+#stage{flex:1;overflow-y:auto;padding:18px 20px 24px}
+#foot{padding:12px 20px calc(16px + env(safe-area-inset-bottom));border-top:2px solid var(--line)}
+</style>
+<main id="app">
+  <header class="top">
+    <button class="icon" id="menu" aria-label="Progress and settings"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2.5"/><rect x="13" y="3" width="8" height="8" rx="2.5"/><rect x="3" y="13" width="8" height="8" rx="2.5"/><rect x="13" y="13" width="8" height="8" rx="2.5"/></svg></button>
+    <div class="track" role="progressbar" aria-label="Lesson progress"><i id="bar"></i></div>
+    <span class="streak off" id="streak" title="Day streak"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 3.5 5.5 6 5.5 11.2A5.6 5.6 0 0 1 12 19a5.6 5.6 0 0 1-5.5-5.8c0-2.6 1.4-4.3 2.6-5.6.2 1.9 1 3 2.2 3.4C11 8.6 11 5.2 12 2Z"/><path d="M6 20.5h12v1.5H6z" opacity=".35"/></svg><b>0</b></span>
+  </header>
+
+<style>
+.kicker{font-weight:800;color:var(--bl);font-size:15px;margin:0 0 14px}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 10px}
+.qhead .kicker{margin:0}
+.hintb{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:12px;border:2px solid var(--line);box-shadow:0 3px 0 var(--line);color:var(--or);font-weight:900;font-size:15px}
+.hintb:disabled{color:var(--mut);opacity:.55;cursor:default}
+.hl{display:block;margin:6px 0 0;font-weight:900;letter-spacing:.12em;color:var(--or);font-size:18px}
+.hl:empty{display:none}
+.opt.gone{opacity:.35;text-decoration:line-through}
+.verb{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.verb h1{font-size:clamp(36px,10vw,50px);line-height:1.05;margin:0;font-weight:900}
+.en{color:var(--mut);font-size:18px;margin:6px 0 22px}
+.say{display:none;width:44px;height:44px;border-radius:12px;place-items:center;background:var(--card);color:var(--bl)}
+.say svg{width:24px;height:24px}
+.has-tts .say{display:inline-grid}
+.field{display:block;margin:0 0 16px}
+.field span{display:block;font-size:15px;font-weight:800;color:var(--mut);margin:0 0 6px}
+.field input,.blank{width:100%;font-size:20px;font-weight:800;padding:13px 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);outline:none}
+.field input:focus,.blank:focus{border-color:var(--bl)}
+.good{border-color:var(--ok)!important;background:var(--okbg)!important;color:var(--okink)}
+.bad{border-color:var(--no)!important;background:var(--nobg)!important;color:var(--noink)}
+.sent{font-size:22px;line-height:2;font-weight:800;margin:4px 0 10px}
+.blank{display:inline-block;width:auto;padding:2px 10px;font-size:22px;vertical-align:baseline;text-align:center}
+.hint{display:inline-block;background:var(--card);border-radius:10px;padding:4px 12px;font-weight:800;color:var(--bl);margin:0 0 14px}
+.tr{color:var(--mut);margin:0;font-size:17px}
+.en span,.tr span,.ex p span{display:block}
+.en span+span,.tr span+span,.ex p span+span{margin-top:2px}
+.opts{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.opt{min-height:60px;border-radius:16px;border:2px solid var(--line);box-shadow:0 3px 0 var(--line);font-size:18px;font-weight:800;padding:8px;overflow-wrap:anywhere}
+.opt[aria-pressed=true]{border-color:var(--bl);color:var(--bl);background:light-dark(#e8f0ff,#1b3263);box-shadow:0 3px 0 var(--bl)}
+.forms{border:2px solid var(--line);border-radius:18px;overflow:hidden;margin:0 0 18px}
+.forms div{display:flex;justify-content:space-between;gap:12px;padding:12px 16px;border-top:2px solid var(--line)}
+.forms div:first-child{border-top:0}
+.forms span{color:var(--mut);font-size:15px;font-weight:700}
+.forms b{font-size:19px;font-weight:900;text-align:end}
+.ex{background:var(--card);border-radius:16px;padding:14px 16px}
+.ex p{margin:0}.ex p+p{color:var(--mut);margin-top:4px;font-size:16px}
+.ex b{color:var(--or)}
+.big{text-align:center;padding-top:6vh}
+.big h1{font-size:40px;line-height:1.05;margin:0 0 8px;font-weight:900;color:var(--or)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:26px 0}
+.tile{border:2px solid var(--line);border-radius:16px;padding:12px 6px;text-align:center}
+.tile b{display:block;font-size:28px;font-weight:900;line-height:1.1}
+.tile span{font-size:14px;color:var(--mut);font-weight:800}
+.medal{width:128px;height:128px;margin:0 auto 18px}
+</style>
+  <section id="stage" aria-live="polite"></section>
+
+<style>
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:18px 20px calc(16px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .22s ease-out}
+.sheet.on{transform:none}
+.sheet .in{max-width:560px;margin:0 auto}
+.sheet.ok{background:var(--okbg);color:var(--okink)}.sheet.no{background:var(--nobg);color:var(--noink)}
+.sheet h2{margin:0 0 4px;font-size:24px;font-weight:900;display:flex;align-items:center;gap:10px}
+.sheet .ans{margin:0 0 4px;font-weight:800;font-size:18px}
+.sheet .sub{margin:0 0 14px;font-weight:700;opacity:.85;font-size:16px}
+.sheet .row{display:flex;gap:10px;align-items:center}
+.sheet .say{background:rgba(255,255,255,.55);color:inherit;flex:none}
+.sheet.ok .btn{background:var(--ok);box-shadow:0 4px 0 #157a32}
+.sheet.no .btn{background:var(--no);box-shadow:0 4px 0 #a92a2e}
+</style>
+  <footer id="foot"><button class="btn" id="check" disabled>Check</button></footer>
+</main>
+<div class="sheet" id="sheet" role="status">
+  <div class="in">
+    <h2 id="shT"></h2>
+    <p class="ans" id="shA"></p>
+    <p class="sub" id="shS"></p>
+    <div class="row"><button class="say" id="shSay" aria-label="Listen"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button class="btn" id="next">Continue</button></div>
+  </div>
+</div>
+
+<style>
+#stats{position:fixed;inset:0;z-index:8;background:var(--bg);overflow-y:auto}
+#stats[hidden]{display:none}
+.sw{max-width:600px;margin:0 auto;padding:14px 20px 40px}
+.sh{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+.sh h2{margin:0;font-size:26px;font-weight:900}
+.hero{background:var(--or);color:#fff;border-radius:22px;padding:18px;margin:0 0 18px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.hero b{display:block;font-size:30px;font-weight:900;line-height:1.1}
+.hero span{font-size:14px;font-weight:800;opacity:.9}
+.goal{margin:0 0 22px}
+.goal p{display:flex;justify-content:space-between;margin:0 0 6px;font-weight:800}
+.goal .track i{background:var(--bl)}
+h3{font-size:19px;font-weight:900;margin:24px 0 10px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--card);padding:5px;border-radius:14px}
+.seg button{min-height:44px;border-radius:10px;font-weight:800;color:var(--mut);font-size:15px}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--bl);box-shadow:0 2px 0 var(--line)}
+.find{width:100%;font-size:16px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);margin:0 0 8px}
+.vl{list-style:none;margin:0;padding:0}
+.vl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:11px 4px;border-bottom:2px solid var(--line);cursor:pointer}
+.vl .f{font-weight:900;font-size:17px}
+.vl .f i{font-style:normal;color:var(--mut);font-weight:700}
+.vl .e{grid-column:1;color:var(--mut);font-size:15px}
+.dots{grid-row:1/3;grid-column:2;align-self:center;display:flex;gap:3px}
+.dots u{width:8px;height:8px;border-radius:9px;background:var(--line);text-decoration:none}
+.dots u.y{background:var(--or)}
+.note{color:var(--mut);font-size:14px;margin:16px 0 0}
+.danger{color:var(--no);font-weight:800;min-height:44px;margin-top:18px}
+.confirm{display:none;gap:10px;margin-top:10px}
+.confirm.on{display:flex}
+.confirm button{flex:1;min-height:48px;border-radius:12px;font-weight:900}
+.confirm .y{background:var(--no);color:#fff}.confirm .n{background:var(--card)}
+</style>
+<section id="stats" hidden>
+  <div class="sw">
+    <div class="sh"><button class="icon" id="back" aria-label="Back to lesson"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Your progress</h2></div>
+    <div class="hero">
+      <div><b id="sStreak">0</b><span>day streak</span></div>
+      <div><b id="sLearn">0</b><span>verbs started</span></div>
+      <div><b id="sMaster">0</b><span>mastered</span></div>
+    </div>
+    <div class="goal"><p><span>Today</span><span id="sGoal">0 / 50 XP</span></p><div class="track"><i id="sGoalBar"></i></div></div>
+    <h3>Exercises</h3>
+    <div class="seg" id="mode">
+      <button data-m="mix">Mix</button><button data-m="forms">Forms</button><button data-m="sent">Sentences</button>
+    </div>
+    <h3>Translations</h3>
+    <div class="seg" id="lang"><button data-l="en">English</button><button data-l="be" lang="be">Беларуская</button><button data-l="ru" lang="ru">Русский</button></div>
+    <p class="note">Tap to show or hide. You can turn on more than one.</p>
+    <h3>All verbs</h3>
+    <input class="find" id="find" type="search" placeholder="Search in any language" autocomplete="off" aria-label="Search verbs">
+    <ul class="vl" id="list"></ul>
+    <p class="note" id="sync">Progress is saved on this device.</p>
+    <button class="danger" id="reset">Reset all progress</button>
+    <div class="confirm" id="confirm"><button class="n" id="rNo">Keep it</button><button class="y" id="rYes">Yes, erase</button></div>
+  </div>
+</section>
+
+<script>
+{
+// inf|past sg|past pl|participle|aux h/z/hz|English|past sentence (_ = sg, __ = pl)|English|perfect sentence (_ = participle)|English
+const RAW = `zijn|was|waren|geweest|z|to be|Gisteren _ ik erg moe.|Yesterday I was very tired.|Ik ben nog nooit in Japan _.|I have never been to Japan.
+hebben|had|hadden|gehad|h|to have|Vroeger __ wij een hond.|We used to have a dog.|Ik heb een leuke dag _.|I have had a nice day.
+gaan|ging|gingen|gegaan|z|to go|Zij _ gisteren naar de markt.|She went to the market yesterday.|We zijn met de trein _.|We went by train.
+komen|kwam|kwamen|gekomen|z|to come|Hij _ te laat op zijn werk.|He came to work late.|Ben je met de fiets _?|Did you come by bike?
+doen|deed|deden|gedaan|h|to do|Wat _ jij gisteravond?|What did you do last night?|Ik heb mijn huiswerk al _.|I have already done my homework.
+zien|zag|zagen|gezien|h|to see|Ik _ een vos in de tuin.|I saw a fox in the garden.|Heb je die film al _?|Have you seen that film yet?
+eten|at|aten|gegeten|h|to eat|We __ pannenkoeken bij oma.|We ate pancakes at grandma's.|Heb je al _?|Have you eaten yet?
+drinken|dronk|dronken|gedronken|h|to drink|Hij _ elke ochtend koffie.|He drank coffee every morning.|Ik heb te veel koffie _.|I have drunk too much coffee.
+zeggen|zei|zeiden|gezegd|h|to say|Wat _ je?|What did you say?|Dat heb ik nooit _.|I never said that.
+krijgen|kreeg|kregen|gekregen|h|to get, to receive|Ik _ een mooie bos bloemen.|I got a beautiful bunch of flowers.|Heb je mijn bericht _?|Did you get my message?
+geven|gaf|gaven|gegeven|h|to give|Zij _ mij een cadeau.|She gave me a present.|Ik heb hem mijn nummer _.|I gave him my number.
+nemen|nam|namen|genomen|h|to take|Ik _ de bus naar school.|I took the bus to school.|Heb je een paraplu _?|Did you take an umbrella?
+weten|wist|wisten|geweten|h|to know (a fact)|Ik _ het antwoord niet.|I didn't know the answer.|Ik heb het altijd _.|I have always known it.
+denken|dacht|dachten|gedacht|h|to think|Ik _ dat je ziek was.|I thought you were ill.|Ik heb er lang over _.|I have thought about it for a long time.
+kunnen|kon|konden|gekund|h|can, to be able to|Ik _ niet slapen.|I couldn't sleep.|Zonder jou had ik het niet _.|I couldn't have done it without you.
+willen|wilde/wou|wilden|gewild|h|to want|Hij _ graag mee.|He wanted to come along.|Ik heb dat altijd al _.|I have always wanted that.
+mogen|mocht|mochten|gemogen|h|may, to be allowed; to like|Wij __ laat opblijven.|We were allowed to stay up late.|Ik heb hem altijd wel _.|I have always liked him.
+moeten|moest|moesten|gemoeten|h|must, to have to|Ik _ vroeg opstaan.|I had to get up early.||
+worden|werd|werden|geworden|z|to become|Het _ snel donker.|It got dark quickly.|Hij is dokter _.|He has become a doctor.
+blijven|bleef|bleven|gebleven|z|to stay|We __ thuis vanwege de regen.|We stayed home because of the rain.|Ik ben de hele dag binnen _.|I stayed inside all day.
+lopen|liep|liepen|gelopen|hz|to walk|We __ samen naar het station.|We walked to the station together.|Ik ben naar huis _.|I walked home.
+staan|stond|stonden|gestaan|h|to stand|Hij _ voor de deur.|He stood in front of the door.|Ik heb een uur in de rij _.|I stood in line for an hour.
+zitten|zat|zaten|gezeten|h|to sit|We __ op het terras.|We sat on the terrace.|Ik heb de hele dag achter de computer _.|I sat at the computer all day.
+liggen|lag|lagen|gelegen|h|to lie (be lying)|Het boek _ op tafel.|The book lay on the table.|Ik heb de hele dag in bed _.|I lay in bed all day.
+kijken|keek|keken|gekeken|h|to look, to watch|We __ samen naar het voetbal.|We watched football together.|Heb je naar het nieuws _?|Did you watch the news?
+vinden|vond|vonden|gevonden|h|to find|Hij _ een portemonnee op straat.|He found a wallet in the street.|Ik heb mijn sleutels _.|I have found my keys.
+lezen|las|lazen|gelezen|h|to read|Zij _ de krant in de trein.|She read the newspaper on the train.|Heb jij dit boek _?|Have you read this book?
+schrijven|schreef|schreven|geschreven|h|to write|Ik _ een brief aan mijn moeder.|I wrote a letter to my mother.|Hij heeft een mooi gedicht _.|He has written a beautiful poem.
+spreken|sprak|spraken|gesproken|h|to speak|Zij _ vloeiend Nederlands.|She spoke Dutch fluently.|Ik heb hem gisteren _.|I spoke to him yesterday.
+vragen|vroeg|vroegen|gevraagd|h|to ask|Hij _ de weg aan een agent.|He asked a police officer the way.|Heb je het al aan haar _?|Have you asked her yet?
+brengen|bracht|brachten|gebracht|h|to bring|Hij _ de kinderen naar school.|He took the children to school.|Wie heeft deze taart _?|Who brought this cake?
+kopen|kocht|kochten|gekocht|h|to buy|We __ een nieuwe bank.|We bought a new sofa.|Ik heb brood _.|I have bought bread.
+zoeken|zocht|zochten|gezocht|h|to look for|Zij _ overal naar haar telefoon.|She searched everywhere for her phone.|Ik heb het overal _.|I have looked for it everywhere.
+beginnen|begon|begonnen|begonnen|z|to begin|De film _ om acht uur.|The film started at eight.|De les is al _.|The lesson has already begun.
+rijden|reed|reden|gereden|hz|to drive, to ride|Mijn vader _ een oude auto.|My father drove an old car.|We zijn naar Utrecht _.|We drove to Utrecht.
+slapen|sliep|sliepen|geslapen|h|to sleep|De baby _ de hele nacht.|The baby slept the whole night.|Heb je goed _?|Did you sleep well?
+helpen|hielp|hielpen|geholpen|h|to help|Zij _ mij met verhuizen.|She helped me move house.|Je hebt me echt _.|You have really helped me.
+houden|hield|hielden|gehouden|h|to hold, to keep|Hij _ haar hand vast.|He held her hand.|Ik heb altijd van dit liedje _.|I have always loved this song.
+laten|liet|lieten|gelaten|h|to let, to leave|Ik _ mijn jas in de auto.|I left my coat in the car.|Heb je de hond binnen _?|Did you leave the dog inside?
+vallen|viel|vielen|gevallen|z|to fall|Het kind _ van de trap.|The child fell down the stairs.|Ik ben van mijn fiets _.|I fell off my bike.
+vergeten|vergat|vergaten|vergeten|hz|to forget|Ik _ mijn tas thuis.|I forgot my bag at home.|Ik ben zijn naam _.|I have forgotten his name.
+begrijpen|begreep|begrepen|begrepen|h|to understand|Zij _ de vraag niet.|She didn't understand the question.|Ik heb het eindelijk _.|I finally understood it.
+verliezen|verloor|verloren|verloren|h|to lose|Ons team _ de wedstrijd.|Our team lost the match.|Ik heb mijn sleutels _.|I have lost my keys.
+winnen|won|wonnen|gewonnen|h|to win|Zij _ de eerste prijs.|She won first prize.|We hebben de wedstrijd _!|We have won the match!
+kiezen|koos|kozen|gekozen|h|to choose|Ik _ de rode jurk.|I chose the red dress.|Heb je al een cadeau _?|Have you chosen a present yet?
+vliegen|vloog|vlogen|gevlogen|hz|to fly|De vogel _ over het water.|The bird flew over the water.|Wij zijn naar Spanje _.|We flew to Spain.
+zwemmen|zwom|zwommen|gezwommen|hz|to swim|De kinderen __ in het meer.|The children swam in the lake.|Ik heb een uur _.|I swam for an hour.
+zingen|zong|zongen|gezongen|h|to sing|Het koor _ prachtig.|The choir sang beautifully.|We hebben voor haar verjaardag _.|We sang for her birthday.
+springen|sprong|sprongen|gesprongen|hz|to jump|De kat _ op de tafel.|The cat jumped onto the table.|Hij is in het water _.|He jumped into the water.
+dragen|droeg|droegen|gedragen|h|to carry, to wear|Zij _ een blauwe jas.|She wore a blue coat.|Ik heb de dozen naar boven _.|I carried the boxes upstairs.
+lachen|lachte|lachten|gelachen|h|to laugh|Iedereen _ om zijn grap.|Everyone laughed at his joke.|We hebben zo _!|We laughed so much!
+roepen|riep|riepen|geroepen|h|to call, to shout|De moeder _ haar kinderen.|The mother called her children.|Heb je mij _?|Did you call me?
+sterven|stierf|stierven|gestorven|z|to die|Zijn opa _ vorig jaar.|His grandpa died last year.|De plant is helaas _.|The plant has sadly died.
+verkopen|verkocht|verkochten|verkocht|h|to sell|Hij _ zijn oude auto.|He sold his old car.|We hebben ons huis _.|We have sold our house.
+ontvangen|ontving|ontvingen|ontvangen|h|to receive|We __ de gasten in de tuin.|We received the guests in the garden.|Heb je mijn mail _?|Did you receive my email?
+breken|brak|braken|gebroken|hz|to break|Het glas _ in stukken.|The glass broke into pieces.|Ik heb mijn arm _.|I broke my arm.
+sluiten|sloot|sloten|gesloten|h|to close|Zij _ de deur zachtjes.|She closed the door softly.|Heb je het raam _?|Did you close the window?
+trekken|trok|trokken|getrokken|h|to pull|Hij _ aan het touw.|He pulled the rope.|De tandarts heeft een kies _.|The dentist pulled a molar.
+wassen|waste|wasten|gewassen|h|to wash|Hij _ de auto.|He washed the car.|Heb je je handen _?|Have you washed your hands?
+bakken|bakte|bakten|gebakken|h|to bake, to fry|Oma _ een appeltaart.|Grandma baked an apple pie.|Ik heb een ei _.|I have fried an egg.
+hangen|hing|hingen|gehangen|h|to hang|Er _ een schilderij aan de muur.|A painting hung on the wall.|Ik heb de was buiten _.|I hung the laundry outside.
+vangen|ving|vingen|gevangen|h|to catch|De kat _ een muis.|The cat caught a mouse.|Hij heeft een grote vis _.|He has caught a big fish.
+slaan|sloeg|sloegen|geslagen|h|to hit, to strike|De klok _ twaalf.|The clock struck twelve.|Hij heeft de bal ver _.|He hit the ball far.
+snijden|sneed|sneden|gesneden|h|to cut|Zij _ het brood in plakjes.|She cut the bread into slices.|Ik heb me in mijn vinger _.|I have cut my finger.
+stelen|stal|stalen|gestolen|h|to steal|Iemand _ mijn fiets.|Someone stole my bike.|Mijn portemonnee is _.|My wallet has been stolen.
+vechten|vocht|vochten|gevochten|h|to fight|De katten __ in de tuin.|The cats fought in the garden.|Ze hebben om het speelgoed _.|They fought over the toys.
+schieten|schoot|schoten|geschoten|h|to shoot|De spits _ de bal in het doel.|The striker shot the ball into the goal.|Hij heeft een mooie foto _.|He has taken a nice photo.
+bieden|bood|boden|geboden|h|to offer|Hij _ mij een kopje thee aan.|He offered me a cup of tea.|De buren hebben hulp _.|The neighbours offered help.
+binden|bond|bonden|gebonden|h|to tie, to bind|Zij _ haar haar in een staart.|She tied her hair in a ponytail.|Hij heeft de fiets aan het hek _.|He tied the bike to the fence.
+bijten|beet|beten|gebeten|h|to bite|De hond _ de postbode.|The dog bit the postman.|Ik ben door een mug _.|I was bitten by a mosquito.
+lijken|leek|leken|geleken|h|to seem, to look like|Het _ een goed idee.|It seemed like a good idea.|Zij heeft altijd op haar moeder _.|She has always looked like her mother.
+genieten|genoot|genoten|genoten|h|to enjoy|We __ van de zon.|We enjoyed the sun.|Ik heb echt van het concert _.|I really enjoyed the concert.
+verdwijnen|verdween|verdwenen|verdwenen|z|to disappear|De zon _ achter de wolken.|The sun disappeared behind the clouds.|Mijn fiets is _!|My bike has disappeared!
+stijgen|steeg|stegen|gestegen|z|to rise|De prijzen __ snel.|Prices rose quickly.|De temperatuur is flink _.|The temperature has risen a lot.
+kruipen|kroop|kropen|gekropen|hz|to crawl|De baby _ door de kamer.|The baby crawled through the room.|De kat is onder het bed _.|The cat crawled under the bed.
+schrikken|schrok|schrokken|geschrokken|z|to be startled|Ik _ van het harde geluid.|I was startled by the loud noise.|We zijn erg _.|We got a real fright.
+varen|voer|voeren|gevaren|hz|to sail, to go by boat|We __ over de grachten.|We sailed along the canals.|We zijn naar Texel _.|We went to Texel by boat.
+graven|groef|groeven|gegraven|h|to dig|De hond _ een gat in de tuin.|The dog dug a hole in the garden.|We hebben een vijver _.|We have dug a pond.
+drijven|dreef|dreven|gedreven|hz|to float, to drift|Er _ een bal in het water.|A ball was floating in the water.|De boot is naar de kant _.|The boat drifted to the shore.
+wijzen|wees|wezen|gewezen|h|to point|Het kind _ naar de maan.|The child pointed at the moon.|Hij heeft me de weg _.|He has shown me the way.
+ruiken|rook|roken|geroken|h|to smell|Het _ naar verse koffie.|It smelled of fresh coffee.|Heb je het gas _?|Did you smell the gas?
+verbieden|verbood|verboden|verboden|h|to forbid|De leraar _ telefoons in de klas.|The teacher banned phones in class.|Mijn ouders hebben het _.|My parents have forbidden it.
+wegen|woog|wogen|gewogen|h|to weigh|De baby _ drie kilo.|The baby weighed three kilos.|Heb je de bloem _?|Have you weighed the flour?
+bewegen|bewoog|bewogen|bewogen|h|to move|Niemand _.|Nobody moved.|Hij heeft zich niet _.|He didn't move.
+buigen|boog|bogen|gebogen|h|to bend, to bow|De acteur _ voor het publiek.|The actor bowed to the audience.|Hij heeft het ijzer _.|He has bent the iron.
+smelten|smolt|smolten|gesmolten|z|to melt|De sneeuw _ in de zon.|The snow melted in the sun.|Het ijs is _.|The ice has melted.
+vriezen|vroor|vroren|gevroren|h|to freeze|Het _ vannacht hard.|It froze hard last night.|Het heeft vannacht _.|It froze last night.
+gieten|goot|goten|gegoten|h|to pour|Hij _ water in het glas.|He poured water into the glass.|Het heeft de hele dag _.|It has been pouring all day.
+fluiten|floot|floten|gefloten|h|to whistle|De vogel _ een liedje.|The bird whistled a tune.|Heb jij net _?|Did you just whistle?
+treffen|trof|troffen|getroffen|h|to hit, to meet|We __ elkaar in het café.|We met each other in the café.|Het huis is door de bliksem _.|The house was struck by lightning.
+ontbijten|ontbeet|ontbeten|ontbeten|h|to have breakfast|We __ om acht uur.|We had breakfast at eight.|Heb je al _?|Have you had breakfast yet?
+vergelijken|vergeleek|vergeleken|vergeleken|h|to compare|Hij _ de prijzen.|He compared the prices.|Ik heb beide telefoons _.|I compared both phones.
+verstaan|verstond|verstonden|verstaan|h|to understand (hear)|Ik _ hem niet goed.|I couldn't understand him well.|Heb je me _?|Did you understand me?
+raden|raadde/ried|raadden/rieden|geraden|h|to guess|Hij _ het antwoord meteen.|He guessed the answer straight away.|Je hebt het goed _!|You guessed right!
+waaien|waaide/woei|waaiden/woeien|gewaaid|h|to blow (wind)|Het _ hard aan zee.|It was very windy by the sea.|Het heeft de hele nacht _.|It has been windy all night.`;
+
+const V = RAW.split('\n').map(l => { const [inf,imp,impP,pp,aux,en,s1,e1,s2,e2] = l.split('|'); return {inf, imp:imp.split('/'), impP:impP.split('/'), pp, aux, en, s1, e1, s2:s2||'', e2:e2||''}; });
+const BE_RAW = `zijn|быць|Учора я быў вельмі стомлены.|Я ніколі не быў у Японіі.
+hebben|мець|Раней у нас быў сабака.|У мяне быў добры дзень.
+gaan|ісці, ехаць|Учора яна хадзіла на рынак.|Мы ехалі цягніком.
+komen|прыходзіць, прыязджаць|Ён спазніўся на працу.|Ты прыехаў на ровары?
+doen|рабіць|Што ты рабіў учора ўвечары?|Я ўжо зрабіў хатняе заданне.
+zien|бачыць|Я ўбачыў лісу ў садзе.|Ты ўжо глядзеў гэты фільм?
+eten|есці|Мы елі бліны ў бабулі.|Ты ўжо паеў?
+drinken|піць|Ён піў каву кожную раніцу.|Я выпіў занадта шмат кавы.
+zeggen|казаць, сказаць|Што ты сказаў?|Я ніколі гэтага не казаў.
+krijgen|атрымліваць|Я атрымаў прыгожы букет кветак.|Ты атрымаў маё паведамленне?
+geven|даваць|Яна дала мне падарунак.|Я даў яму свой нумар.
+nemen|браць|Я паехаў у школу аўтобусам.|Ты ўзяў парасон?
+weten|ведаць|Я не ведаў адказу.|Я заўсёды гэта ведаў.
+denken|думаць|Я думаў, што ты хворы.|Я доўга пра гэта думаў.
+kunnen|магчы|Я не мог заснуць.|Без цябе я б гэтага не змог.
+willen|хацець|Ён хацеў пайсці з намі.|Я заўсёды гэтага хацеў.
+mogen|мець дазвол; падабацца|Нам дазволілі доўга не класціся спаць.|Ён мне заўсёды падабаўся.
+moeten|мусіць, быць павінным|Я мусіў рана ўставаць.|
+worden|станавіцца|Хутка сцямнела.|Ён стаў лекарам.
+blijven|заставацца|Мы засталіся дома з-за дажджу.|Я ўвесь дзень прасядзеў дома.
+lopen|ісці пешшу, хадзіць|Мы разам пайшлі на вакзал.|Я пайшоў дадому пешшу.
+staan|стаяць|Ён стаяў перад дзвярыма.|Я гадзіну стаяў у чарзе.
+zitten|сядзець|Мы сядзелі на тэрасе.|Я ўвесь дзень сядзеў за камп'ютарам.
+liggen|ляжаць|Кніга ляжала на стале.|Я ўвесь дзень праляжаў у ложку.
+kijken|глядзець|Мы разам глядзелі футбол.|Ты глядзеў навіны?
+vinden|знаходзіць|Ён знайшоў кашалёк на вуліцы.|Я знайшоў свае ключы.
+lezen|чытаць|Яна чытала газету ў цягніку.|Ты чытаў гэтую кнігу?
+schrijven|пісаць|Я напісаў ліст маме.|Ён напісаў прыгожы верш.
+spreken|размаўляць, гаварыць|Яна свабодна размаўляла па-нідэрландску.|Я ўчора з ім размаўляў.
+vragen|пытаць, прасіць|Ён спытаў дарогу ў паліцэйскага.|Ты ўжо спытаў у яе?
+brengen|прыносіць, адвозіць|Ён адвёз дзяцей у школу.|Хто прынёс гэты торт?
+kopen|купляць|Мы купілі новую канапу.|Я купіў хлеб.
+zoeken|шукаць|Яна ўсюды шукала свой тэлефон.|Я шукаў гэта ўсюды.
+beginnen|пачынаць(ца)|Фільм пачаўся а восьмай.|Урок ужо пачаўся.
+rijden|ехаць, вадзіць|Мой бацька ездзіў на старой машыне.|Мы паехалі ў Утрэхт.
+slapen|спаць|Немаўля спала ўсю ноч.|Ты добра спаў?
+helpen|дапамагаць|Яна дапамагла мне з пераездам.|Ты мне вельмі дапамог.
+houden|трымаць; houden van: любіць|Ён трымаў яе за руку.|Я заўсёды любіў гэтую песню.
+laten|дазваляць, пакідаць|Я пакінуў куртку ў машыне.|Ты пакінуў сабаку ў доме?
+vallen|падаць|Дзіця ўпала з лесвіцы.|Я ўпаў з ровара.
+vergeten|забываць|Я забыў сумку дома.|Я забыў, як яго завуць.
+begrijpen|разумець|Яна не зразумела пытання.|Я нарэшце гэта зразумеў.
+verliezen|губляць, прайграваць|Наша каманда прайграла матч.|Я згубіў ключы.
+winnen|выйграваць, перамагаць|Яна выйграла першы прыз.|Мы выйгралі матч!
+kiezen|выбіраць|Я выбрала чырвоную сукенку.|Ты ўжо выбраў падарунак?
+vliegen|лётаць, ляцець|Птушка праляцела над вадой.|Мы паляцелі ў Іспанію.
+zwemmen|плаваць|Дзеці плавалі ў возеры.|Я гадзіну плаваў.
+zingen|спяваць|Хор цудоўна спяваў.|Мы спявалі ёй на дзень нараджэння.
+springen|скакаць|Кот ускочыў на стол.|Ён скочыў у ваду.
+dragen|несці, насіць|Яна была ў сінім паліто.|Я занёс скрынкі наверх.
+lachen|смяяцца|Усе смяяліся з яго жарту.|Мы так смяяліся!
+roepen|клікаць, крычаць|Маці паклікала дзяцей.|Ты мяне клікаў?
+sterven|паміраць|Яго дзядуля памёр летась.|Расліна, на жаль, загінула.
+verkopen|прадаваць|Ён прадаў сваю старую машыну.|Мы прадалі наш дом.
+ontvangen|прымаць, атрымліваць|Мы прымалі гасцей у садзе.|Ты атрымаў мой электронны ліст?
+breken|ламаць, разбівацца|Шклянка разбілася на кавалкі.|Я зламаў руку.
+sluiten|зачыняць|Яна ціха зачыніла дзверы.|Ты зачыніў акно?
+trekken|цягнуць|Ён пацягнуў за вяроўку.|Стаматолаг вырваў кутні зуб.
+wassen|мыць|Ён памыў машыну.|Ты памыў рукі?
+bakken|пячы, смажыць|Бабуля спякла яблычны пірог.|Я засмажыў яйка.
+hangen|вісець, вешаць|На сцяне вісела карціна.|Я развесіў бялізну на вуліцы.
+vangen|лавіць|Кот злавіў мыш.|Ён злавіў вялікую рыбу.
+slaan|біць, удараць|Гадзіннік прабіў дванаццаць.|Ён далёка адбіў мяч.
+snijden|рэзаць|Яна нарэзала хлеб лустачкамі.|Я парэзаў палец.
+stelen|красці|Нехта скраў мой ровар.|Мой кашалёк скралі.
+vechten|біцца, змагацца|Каты біліся ў садзе.|Яны біліся з-за цацак.
+schieten|страляць|Нападаючы забіў мяч у браму.|Ён зрабіў прыгожы здымак.
+bieden|прапаноўваць|Ён прапанаваў мне кубак гарбаты.|Суседзі прапанавалі дапамогу.
+binden|вязаць, звязваць|Яна завязала валасы ў хвост.|Ён прывязаў ровар да плота.
+bijten|кусаць|Сабака ўкусіў паштальёна.|Мяне ўкусіў камар.
+lijken|здавацца, быць падобным|Гэта здавалася добрай ідэяй.|Яна заўсёды была падобная на маму.
+genieten|атрымліваць асалоду|Мы атрымлівалі асалоду ад сонца.|Мне вельмі спадабаўся канцэрт.
+verdwijnen|знікаць|Сонца знікла за хмарамі.|Мой ровар знік!
+stijgen|расці, падымацца|Цэны хутка раслі.|Тэмпература моцна павысілася.
+kruipen|поўзаць|Немаўля поўзала па пакоі.|Кот залез пад ложак.
+schrikken|палохацца|Я спалохаўся гучнага гуку.|Мы моцна спалохаліся.
+varen|плысці (на судне)|Мы плылі па каналах.|Мы паплылі на Тэксел.
+graven|капаць|Сабака выкапаў яму ў садзе.|Мы выкапалі сажалку.
+drijven|плаваць на паверхні, дрэйфаваць|У вадзе плаваў мяч.|Лодку прынесла да берага.
+wijzen|паказваць|Дзіця паказала на месяц.|Ён паказаў мне дарогу.
+ruiken|пахнуць, нюхаць|Пахла свежай кавай.|Ты адчуў пах газу?
+verbieden|забараняць|Настаўнік забараніў тэлефоны на ўроках.|Бацькі мне гэта забаранілі.
+wegen|важыць|Немаўля важыла тры кілаграмы.|Ты ўзважыў муку?
+bewegen|рухаць(ца)|Ніхто не рухаўся.|Ён не зварухнуўся.
+buigen|гнуць, кланяцца|Акцёр пакланіўся публіцы.|Ён сагнуў жалеза.
+smelten|раставаць|Снег растаў на сонцы.|Лёд растаў.
+vriezen|марозіць|Уначы быў моцны мароз.|Уначы марозіла.
+gieten|ліць|Ён наліў вады ў шклянку.|Увесь дзень ліло як з вядра.
+fluiten|свістаць|Птушка насвіствала мелодыю.|Ты зараз свіснуў?
+treffen|трапляць, сустракаць|Мы сустрэліся ў кавярні.|У дом трапіла маланка.
+ontbijten|снедаць|Мы снедалі а восьмай.|Ты ўжо паснедаў?
+vergelijken|параўноўваць|Ён параўнаў цэны.|Я параўнаў абодва тэлефоны.
+verstaan|разумець (на слых)|Я дрэнна яго разумеў.|Ты мяне зразумеў?
+raden|адгадваць|Ён адразу адгадаў адказ.|Ты правільна адгадаў!
+waaien|дзьмуць (пра вецер)|Ля мора дзьмуў моцны вецер.|Усю ноч дзьмуў вецер.`;
+BE_RAW.split('\n').forEach(l => { const [inf, m, s1, s2] = l.split('|'); const v = V.find(x => x.inf === inf); v.be = m; v.b1 = s1; v.b2 = s2 || ''; });
+const RU_RAW = `zijn|быть|Вчера я был очень уставшим.|Я никогда не был в Японии.
+hebben|иметь|Раньше у нас была собака.|У меня был хороший день.
+gaan|идти, ехать|Вчера она ходила на рынок.|Мы ехали на поезде.
+komen|приходить, приезжать|Он опоздал на работу.|Ты приехал на велосипеде?
+doen|делать|Что ты делал вчера вечером?|Я уже сделал домашнее задание.
+zien|видеть|Я увидел лису в саду.|Ты уже смотрел этот фильм?
+eten|есть|Мы ели блины у бабушки.|Ты уже поел?
+drinken|пить|Он пил кофе каждое утро.|Я выпил слишком много кофе.
+zeggen|говорить, сказать|Что ты сказал?|Я никогда этого не говорил.
+krijgen|получать|Я получил красивый букет цветов.|Ты получил моё сообщение?
+geven|давать|Она дала мне подарок.|Я дал ему свой номер.
+nemen|брать|Я поехал в школу на автобусе.|Ты взял зонт?
+weten|знать|Я не знал ответа.|Я всегда это знал.
+denken|думать|Я думал, что ты болен.|Я долго об этом думал.
+kunnen|мочь|Я не мог уснуть.|Без тебя я бы этого не смог.
+willen|хотеть|Он хотел пойти с нами.|Я всегда этого хотел.
+mogen|иметь разрешение; нравиться|Нам разрешили допоздна не ложиться спать.|Он мне всегда нравился.
+moeten|быть должным, приходиться|Мне пришлось рано вставать.|
+worden|становиться|Быстро стемнело.|Он стал врачом.
+blijven|оставаться|Мы остались дома из-за дождя.|Я весь день просидел дома.
+lopen|идти пешком, ходить|Мы вместе пошли на вокзал.|Я пошёл домой пешком.
+staan|стоять|Он стоял перед дверью.|Я час стоял в очереди.
+zitten|сидеть|Мы сидели на террасе.|Я весь день сидел за компьютером.
+liggen|лежать|Книга лежала на столе.|Я весь день пролежал в кровати.
+kijken|смотреть|Мы вместе смотрели футбол.|Ты смотрел новости?
+vinden|находить|Он нашёл кошелёк на улице.|Я нашёл свои ключи.
+lezen|читать|Она читала газету в поезде.|Ты читал эту книгу?
+schrijven|писать|Я написал письмо маме.|Он написал красивое стихотворение.
+spreken|говорить, разговаривать|Она свободно говорила по-нидерландски.|Я вчера с ним разговаривал.
+vragen|спрашивать, просить|Он спросил дорогу у полицейского.|Ты уже спросил у неё?
+brengen|приносить, отвозить|Он отвёз детей в школу.|Кто принёс этот торт?
+kopen|покупать|Мы купили новый диван.|Я купил хлеб.
+zoeken|искать|Она везде искала свой телефон.|Я искал это везде.
+beginnen|начинать(ся)|Фильм начался в восемь.|Урок уже начался.
+rijden|ехать, водить|Мой отец ездил на старой машине.|Мы поехали в Утрехт.
+slapen|спать|Малыш спал всю ночь.|Ты хорошо спал?
+helpen|помогать|Она помогла мне с переездом.|Ты мне очень помог.
+houden|держать; houden van: любить|Он держал её за руку.|Я всегда любил эту песню.
+laten|позволять, оставлять|Я оставил куртку в машине.|Ты оставил собаку в доме?
+vallen|падать|Ребёнок упал с лестницы.|Я упал с велосипеда.
+vergeten|забывать|Я забыл сумку дома.|Я забыл, как его зовут.
+begrijpen|понимать|Она не поняла вопроса.|Я наконец это понял.
+verliezen|терять, проигрывать|Наша команда проиграла матч.|Я потерял ключи.
+winnen|выигрывать, побеждать|Она выиграла первый приз.|Мы выиграли матч!
+kiezen|выбирать|Я выбрала красное платье.|Ты уже выбрал подарок?
+vliegen|летать, лететь|Птица пролетела над водой.|Мы полетели в Испанию.
+zwemmen|плавать|Дети плавали в озере.|Я плавал целый час.
+zingen|петь|Хор прекрасно пел.|Мы пели ей на день рождения.
+springen|прыгать|Кот запрыгнул на стол.|Он прыгнул в воду.
+dragen|нести, носить|На ней было синее пальто.|Я отнёс коробки наверх.
+lachen|смеяться|Все смеялись над его шуткой.|Мы так смеялись!
+roepen|звать, кричать|Мать позвала детей.|Ты меня звал?
+sterven|умирать|Его дедушка умер в прошлом году.|Растение, к сожалению, погибло.
+verkopen|продавать|Он продал свою старую машину.|Мы продали наш дом.
+ontvangen|принимать, получать|Мы принимали гостей в саду.|Ты получил моё электронное письмо?
+breken|ломать, разбиваться|Стакан разбился вдребезги.|Я сломал руку.
+sluiten|закрывать|Она тихо закрыла дверь.|Ты закрыл окно?
+trekken|тянуть|Он потянул за верёвку.|Стоматолог вырвал коренной зуб.
+wassen|мыть|Он помыл машину.|Ты помыл руки?
+bakken|печь, жарить|Бабушка испекла яблочный пирог.|Я пожарил яйцо.
+hangen|висеть, вешать|На стене висела картина.|Я развесил бельё на улице.
+vangen|ловить|Кошка поймала мышь.|Он поймал большую рыбу.
+slaan|бить, ударять|Часы пробили двенадцать.|Он далеко отбил мяч.
+snijden|резать|Она нарезала хлеб ломтиками.|Я порезал палец.
+stelen|красть|Кто-то украл мой велосипед.|Мой кошелёк украли.
+vechten|драться, бороться|Коты дрались в саду.|Они дрались из-за игрушек.
+schieten|стрелять|Нападающий забил мяч в ворота.|Он сделал красивый снимок.
+bieden|предлагать|Он предложил мне чашку чая.|Соседи предложили помощь.
+binden|вязать, связывать|Она завязала волосы в хвост.|Он привязал велосипед к забору.
+bijten|кусать|Собака укусила почтальона.|Меня укусил комар.
+lijken|казаться, быть похожим|Это казалось хорошей идеей.|Она всегда была похожа на маму.
+genieten|наслаждаться|Мы наслаждались солнцем.|Мне очень понравился концерт.
+verdwijnen|исчезать|Солнце скрылось за облаками.|Мой велосипед исчез!
+stijgen|расти, подниматься|Цены быстро росли.|Температура сильно повысилась.
+kruipen|ползать|Малыш ползал по комнате.|Кот залез под кровать.
+schrikken|пугаться|Я испугался громкого звука.|Мы сильно испугались.
+varen|плыть (на судне)|Мы плыли по каналам.|Мы поплыли на Тексел.
+graven|копать|Собака выкопала яму в саду.|Мы выкопали пруд.
+drijven|плавать на поверхности, дрейфовать|В воде плавал мяч.|Лодку прибило к берегу.
+wijzen|показывать|Ребёнок показал на луну.|Он показал мне дорогу.
+ruiken|пахнуть, нюхать|Пахло свежим кофе.|Ты почувствовал запах газа?
+verbieden|запрещать|Учитель запретил телефоны на уроках.|Родители мне это запретили.
+wegen|весить, взвешивать|Малыш весил три килограмма.|Ты взвесил муку?
+bewegen|двигать(ся)|Никто не двигался.|Он не пошевелился.
+buigen|гнуть, кланяться|Актёр поклонился публике.|Он согнул железо.
+smelten|таять|Снег растаял на солнце.|Лёд растаял.
+vriezen|морозить|Ночью был сильный мороз.|Ночью подморозило.
+gieten|лить|Он налил воды в стакан.|Весь день лило как из ведра.
+fluiten|свистеть|Птица насвистывала мелодию.|Ты сейчас свистнул?
+treffen|попадать, встречать|Мы встретились в кафе.|В дом попала молния.
+ontbijten|завтракать|Мы завтракали в восемь.|Ты уже позавтракал?
+vergelijken|сравнивать|Он сравнил цены.|Я сравнил оба телефона.
+verstaan|понимать (на слух)|Я плохо его понимал.|Ты меня понял?
+raden|угадывать|Он сразу угадал ответ.|Ты правильно угадал!
+waaien|дуть (о ветре)|У моря дул сильный ветер.|Всю ночь дул ветер.`;
+RU_RAW.split('\n').forEach(l => { const [inf, m, s1, s2] = l.split('|'); const v = V.find(x => x.inf === inf); v.ru = m; v.r1 = s1; v.r2 = s2 || ''; });
+const LANGS = ['en', 'be', 'ru'];
+const TL = () => { const t = Array.isArray(P.tl) ? LANGS.filter(k => P.tl.includes(k)) : []; return t.length ? t : ['en']; };
+const TH = (...t) => TL().map(k => `<span lang="${k}">${esc(t[LANGS.indexOf(k)])}</span>`).join('');
+const TT = (...t) => TL().map(k => t[LANGS.indexOf(k)]).join(' / ');
+const AUX = {h:'heeft', z:'is', hz:'is / heeft'};
+const INT = [0, 6e5, 864e5, 2592e5, 6048e5, 13824e5, 3456e6];
+const KEY = 'nlverbs-v1', GOAL = 50, LEN = 10;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => s.trim().toLowerCase().replace(/\s+/g, ' ');
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[Math.random() * a.length | 0];
+const today = (d = new Date()) => d.toLocaleDateString('en-CA');
+const yday = () => { const d = new Date(); d.setDate(d.getDate() - 1); return today(d); };
+const SPK = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+
+// ---------- progress ----------
+const blank = () => ({v:{}, xp:0, day:'', dayXp:0, streak:0, last:'', mode:'mix', tl:['en'], u:0});
+let P = blank();
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v) P = Object.assign(blank(), s); } catch (e) {}
+delete P.lang;
+const rec = v => P.v[v.inf];
+const streakNow = () => (P.last === today() || P.last === yday()) ? P.streak : 0;
+
+// Telegram Mini App: progress goes to Telegram CloudStorage (values max 4096 chars, so it is split into chunks)
+const TG = window.Telegram && Telegram.WebApp && Telegram.WebApp.initData ? Telegram.WebApp : null;
+const CS = TG && TG.isVersionAtLeast && TG.isVersionAtLeast('6.9') ? TG.CloudStorage : null;
+const CH = 3800;
+let synced = false, saving = false, again = false, tmr = 0;
+const csGet = keys => new Promise(r => CS.getItems(keys, (err, v) => r(err ? null : v)));
+const csSet = (k, v) => new Promise(r => CS.setItem(k, v, (err, ok) => r(!err && ok)));
+function persist() {
+  P.u++;
+  try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {}
+  if (CS && synced) { clearTimeout(tmr); tmr = setTimeout(push, 1200); }
+}
+async function push() {
+  if (saving) { again = true; return; }
+  saving = true;
+  try {
+    const s = JSON.stringify(P), n = Math.ceil(s.length / CH);
+    for (let i = 0; i < n; i++) await csSet('p' + i, s.slice(i * CH, (i + 1) * CH));
+    await csSet('pn', String(n));
+  } catch (e) {}
+  saving = false;
+  if (again) { again = false; push(); }
+}
+async function pull() {
+  const a = await csGet(['pn']); if (!a) return null;
+  const n = parseInt(a.pn, 10); if (!n) return {};
+  const keys = Array.from({length:n}, (_, i) => 'p' + i);
+  const b = await csGet(keys); if (!b) return null;
+  try { return JSON.parse(keys.map(k => b[k] || '').join('')); } catch (e) { return null; }
+}
+function merge(R) {
+  if (!R || !R.v) return false;
+  let changed = false;
+  for (const k in R.v) {
+    const a = P.v[k], b = R.v[k];
+    if (!a || (b.t || 0) > (a.t || 0)) { P.v[k] = b; changed = true; }
+  }
+  if ((R.xp || 0) > P.xp) { P.xp = R.xp; changed = true; }
+  if (R.day === P.day) { if ((R.dayXp||0) > P.dayXp) { P.dayXp = R.dayXp; changed = true; } }
+  else if ((R.day || '') > P.day) { P.day = R.day; P.dayXp = R.dayXp || 0; changed = true; }
+  if ((R.last || '') > P.last || (R.last === P.last && (R.streak||0) > P.streak)) { P.last = R.last; P.streak = R.streak || 0; changed = true; }
+  if (!P.u && R.mode) P.mode = R.mode;
+  if (!P.u && Array.isArray(R.tl)) P.tl = R.tl;
+  P.u = Math.max(P.u, R.u || 0);
+  return changed;
+}
+
+// ---------- lesson building ----------
+function qType(v) {
+  const r = rec(v), b = r ? r.b : 0;
+  if (P.mode === 'forms') return 'forms';
+  if (P.mode === 'sent') return 'sent';
+  return b <= 1 ? pick(['choose', 'forms']) : pick(['forms', 'sent', 'sent']);
+}
+function mkQ(i, t) {
+  const v = V[i], q = {t, i};
+  if (t === 'sent') q.s = v.s2 && Math.random() < .5 ? 2 : 1;
+  return q;
+}
+function build() {
+  const now = Date.now(), idx = V.map((v, i) => i);
+  const seen = idx.filter(i => rec(V[i]));
+  const due = seen.filter(i => rec(V[i]).due <= now).sort((a, b) => rec(V[a]).due - rec(V[b]).due);
+  const fresh = idx.filter(i => !rec(V[i]));
+  let rev = due.slice(0, 7);
+  const nNew = Math.min(fresh.length, rev.length >= 6 ? 1 : rev.length >= 3 ? 2 : 3);
+  const news = fresh.slice(0, nNew);
+  const want = LEN - news.length * 2;
+  if (rev.length < want) {
+    const extra = seen.filter(i => !rev.includes(i)).sort((a, b) => rec(V[a]).b - rec(V[b]).b || rec(V[a]).due - rec(V[b]).due);
+    rev = rev.concat(extra.slice(0, want - rev.length));
+  }
+  if (rev.length + news.length * 2 < 6 && !fresh.length) rev = shuffle(idx.slice()).slice(0, LEN);
+  const reviews = shuffle(rev.slice(0, want)).map(i => mkQ(i, qType(V[i])));
+  const q = [];
+  news.forEach((i, n) => {
+    q.push({t:'intro', i}, mkQ(i, P.mode === 'mix' ? 'choose' : P.mode === 'sent' ? 'sent' : 'forms'));
+    q.push(...reviews.splice(0, n === news.length - 1 ? 0 : 2));
+  });
+  q.push(...reviews);
+  news.forEach(i => q.push(mkQ(i, P.mode === 'sent' ? 'sent' : 'forms')));
+  return {q, pos:0, ok:0, n:0, xp:0, done:false, ans:0};
+}
+
+// ---------- distractors for multiple choice ----------
+function weak(v, f) {
+  let s = v.inf.replace(/en$/, '').replace(/n$/, '');
+  const m = v.inf.match(/(^|[^aeiou])([aeiou])([^aeiou])en$/);
+  if (m) s = s.slice(0, -1) + m[2] + m[3];
+  s = s.replace(/([^aeiou])\1$/, '$1').replace(/v$/, 'f').replace(/z$/, 's');
+  const t = /[tkfschp]$/.test(s) ? 't' : 'd';
+  return f === 'imp' ? s + t + 'e' : 'ge' + s.replace(/^ge/, '') + (s.endsWith(t) ? '' : t);
+}
+function options(v) {
+  const imp = v.imp[0], pl = v.impP[0], pp = v.pp, wi = weak(v, 'imp'), wp = weak(v, 'pp'), gp = 'ge' + pl.replace(/^ge/, '');
+  const key = p => p.join(' · ');
+  const right = key([imp, pl, pp]);
+  const wrong = p => !v.imp.includes(p[0]) || !v.impP.includes(p[1]) || p[2] !== pp;
+  const out = [];
+  const add = p => { const k = key(p); if (wrong(p) && k !== right && !out.includes(k)) out.push(k); };
+  [[wi, wi + 'n', wp], [imp, pl, wp], [wi, wi + 'n', pp], [imp, pl, gp], [imp, wi + 'n', pp], [wi, pl, pp], [wi, wi + 'n', gp]].forEach(add);
+  let guard = 0;
+  while (out.length < 3 && guard++ < 50) { const o = pick(V); add([imp, pl, o.pp]); }
+  return shuffle([right, ...shuffle(out).slice(0, 3)]);
+}
+
+// ---------- TTS ----------
+// Read-aloud with the phone's own Dutch voice, shown only when one exists
+let nlVoice = null;
+function findVoice() {
+  if (!('speechSynthesis' in window)) return;
+  const vs = speechSynthesis.getVoices();
+  nlVoice = vs.find(v => /^nl[-_]NL/i.test(v.lang)) || vs.find(v => /^nl/i.test(v.lang)) || null;
+  document.body.classList.toggle('has-tts', !!nlVoice);
+}
+function speak(text) {
+  if (!nlVoice) return;
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.voice = nlVoice; u.lang = nlVoice.lang; u.rate = .9; speechSynthesis.speak(u); } catch (e) {}
+}
+const buzz = t => { try { TG && TG.HapticFeedback && TG.HapticFeedback.notificationOccurred(t); } catch (e) {} };
+const formsLine = v => `${v.inf}, ${v.imp[0]}, ${v.impP[0]}, ${AUX[v.aux].split(' / ')[0]} ${v.pp}`;
+
+// ---------- rendering ----------
+let S = null, choice = null, open = false;
+const stage = $('stage'), check = $('check'), sheet = $('sheet');
+
+function topbar() {
+  $('bar').style.width = (S.done ? 100 : S.pos / S.q.length * 100) + '%';
+  const st = streakNow(), el = $('streak');
+  el.querySelector('b').textContent = st;
+  el.classList.toggle('off', P.last !== today());
+}
+function verbHead(v) {
+  return `<div class="verb"><h1 lang="nl">${esc(v.inf)}</h1><button class="say" data-say="${esc(v.inf)}" aria-label="Listen">${SPK}</button></div><p class="en">${TH(v.en, v.be, v.ru)}</p>`;
+}
+const inp = (id, label) => `<label class="field"><span>${label}</span><input id="${id}" lang="nl" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><small class="hl" id="h-${id}" lang="nl" aria-live="polite"></small></label>`;
+const qhead = t => `<div class="qhead"><p class="kicker">${t}</p><button class="hintb" id="hint" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3Z"/></svg><span>Hint</span></button></div>`;
+const mask = (w, lv) => [...w].map((c, i) => i === 0 || (lv > 1 && (i % 2 === 0 || i === w.length - 1)) ? c : '_').join(' ');
+
+function render(focus) {
+  topbar();
+  choice = null;
+  if (S.done) return finish();
+  const it = S.q[S.pos], v = V[it.i];
+  let h = '';
+  if (it.t === 'intro') {
+    const ex = v.s1.replace(/__?/, m => `<b>${esc(m === '__' ? v.impP[0] : v.imp[0])}</b>`);
+    h = `<p class="kicker">New verb</p>${verbHead(v)}
+      <div class="forms" lang="nl">
+        <div><span>Past tense · ik / hij</span><b>${esc(v.imp.join(' / '))}</b></div>
+        <div><span>Past tense · wij / jullie / zij</span><b>${esc(v.impP.join(' / '))}</b></div>
+        <div><span>Perfect</span><b>${esc(AUX[v.aux])} ${esc(v.pp)}</b></div>
+      </div>
+      <div class="ex"><p lang="nl">${ex}</p><p>${TH(v.e1, v.b1, v.r1)}</p></div>`;
+    check.textContent = 'Got it'; check.disabled = false;
+  } else if (it.t === 'forms') {
+    h = `${qhead('Fill in the forms')}${verbHead(v)}${inp('a', 'Past tense · ik / jij / hij')}${inp('p', 'Past tense plural · wij / jullie / zij')}${inp('b', 'Past participle')}`;
+  } else if (it.t === 'sent') {
+    const s = it.s === 2 ? v.s2 : v.s1, e = it.s === 2 ? v.e2 : v.e1, b = it.s === 2 ? v.b2 : v.b1, r = it.s === 2 ? v.r2 : v.r1;
+    const ans = it.s === 2 ? v.pp : (s.includes('__') ? v.impP[0] : v.imp[0]);
+    const w = Math.max(5, ans.length + 2);
+    const html = esc(s).replace(/__?/, `<input class="blank" id="a" style="width:${w}ch" lang="nl" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Missing verb">`);
+    h = `${qhead('Complete the sentence')}<span class="hint"><span lang="nl">${esc(v.inf)}</span> · ${esc(TT(v.en, v.be, v.ru))}</span><p class="sent" lang="nl">${html}</p><p class="hl" id="h-a" lang="nl" aria-live="polite"></p><p class="tr">${TH(e, b, r)}</p>`;
+  } else {
+    it.p3 = it.p3 || options(v);
+    h = `${qhead('Pick the past tense (ik · wij) and past participle')}${verbHead(v)}
+      <div class="opts" lang="nl">${it.p3.map(o => `<button class="opt" aria-pressed="false" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+  }
+  stage.innerHTML = h;
+  stage.scrollTop = 0;
+  if (it.t !== 'intro') { check.textContent = 'Check'; showHints(); updateCheck(); }
+  if (focus) { const a = $('a'); if (a) a.focus({preventScroll:true}); }
+}
+function showHints() {
+  const it = S.q[S.pos]; if (!it || S.done || it.t === 'intro') return;
+  const v = V[it.i], lv = it.h || 0, hb = $('hint');
+  if (hb) { hb.disabled = lv >= 2 || open; hb.querySelector('span').textContent = lv ? 'More hint' : 'Hint'; }
+  if (it.t === 'choose') {
+    const right = [v.imp[0], v.impP[0], v.pp].join(' · ');
+    it.rm = it.rm || shuffle(it.p3.filter(o => o !== right));
+    const gone = it.rm.slice(0, lv);
+    stage.querySelectorAll('.opt').forEach(b => { if (gone.includes(b.dataset.o)) { b.classList.add('gone'); b.disabled = true; if (choice === b.dataset.o) { choice = null; b.setAttribute('aria-pressed', 'false'); } } });
+    return;
+  }
+  const ans = it.t === 'forms' ? {a: v.imp[0], p: v.impP[0], b: v.pp} : {a: it.s === 2 ? v.pp : (v.s1.includes('__') ? v.impP[0] : v.imp[0])};
+  for (const k in ans) { const el = $('h-' + k); if (el) el.textContent = lv ? mask(ans[k], lv) : ''; }
+}
+function updateCheck() {
+  const it = S.q[S.pos]; if (!it || S.done) return;
+  if (it.t === 'intro') { check.disabled = false; return; }
+  if (it.t === 'choose') { check.disabled = !choice; return; }
+  const ins = [...stage.querySelectorAll('input')];
+  check.disabled = !ins.length || ins.some(i => !i.value.trim());
+}
+
+// ---------- checking ----------
+const stripAux = s => s.replace(/^(heeft|hebben|heb|hebt|is|ben|bent|zijn)\s+/, '');
+function grade(v, ok, hinted) {
+  const now = Date.now(), r = P.v[v.inf] || {b:0, due:0, c:0, w:0, t:0};
+  if (ok && hinted) { r.b = Math.max(1, r.b); r.c++; } else if (ok) { r.b = Math.min(6, r.b + 1); r.c++; } else { r.b = Math.max(1, r.b - 2); r.w++; }
+  r.due = now + INT[r.b]; r.t = now;
+  P.v[v.inf] = r;
+  const d = today();
+  if (P.day !== d) { P.day = d; P.dayXp = 0; }
+  if (P.last !== d) { P.streak = P.last === yday() ? P.streak + 1 : 1; P.last = d; }
+  if (ok) { const g = hinted ? 5 : 10; P.xp += g; P.dayXp += g; S.xp += g; }
+  persist();
+}
+function doCheck() {
+  const it = S.q[S.pos], v = V[it.i];
+  if (it.t === 'intro') {
+    if (!rec(v)) { P.v[v.inf] = {b:0, due:0, c:0, w:0, t:Date.now()}; persist(); }
+    S.pos++; render(true); return;
+  }
+  if (check.disabled) return;
+  let ok = false, answer = '';
+  if (it.t === 'forms') {
+    const a = $('a'), p = $('p'), b = $('b'), x = norm(a.value), z = norm(p.value), y = stripAux(norm(b.value));
+    const okA = v.imp.includes(x), okP = v.impP.includes(z), okB = y === v.pp;
+    a.classList.add(okA ? 'good' : 'bad'); p.classList.add(okP ? 'good' : 'bad'); b.classList.add(okB ? 'good' : 'bad');
+    ok = okA && okP && okB;
+    answer = `${v.imp.join(' / ')} · ${v.impP.join(' / ')} · ${v.pp}`;
+  } else if (it.t === 'sent') {
+    const a = $('a'), x = norm(a.value);
+    const s = it.s === 2 ? v.s2 : v.s1;
+    const exp = it.s === 2 ? [v.pp] : s.includes('__') ? v.impP : v.imp;
+    ok = exp.includes(it.s === 2 ? stripAux(x) : x);
+    a.classList.add(ok ? 'good' : 'bad');
+    answer = s.replace(/__?/, exp[0]);
+  } else {
+    const right = [v.imp[0], v.impP[0], v.pp].join(' · ');
+    ok = choice === right;
+    stage.querySelectorAll('.opt').forEach(b => { if (b.dataset.o === right) b.classList.add('good'); else if (b.dataset.o === choice) b.classList.add('bad'); });
+    answer = right;
+  }
+  S.n++; S.ans++; if (ok) S.ok++;
+  const hinted = (it.h || 0) > 0;
+  grade(v, ok, hinted);
+  buzz(ok ? 'success' : 'error');
+  if (!ok && !it.r) S.q.push(Object.assign(mkQ(it.i, it.t === 'choose' ? 'forms' : it.t), {r:1}));
+  document.activeElement && document.activeElement.blur && document.activeElement.blur();
+  stage.querySelectorAll('input,.opt,#hint').forEach(e => e.disabled = true);
+  $('shT').textContent = ok && hinted ? 'Correct, with a hint' : ok ? pick(['Nice!', 'Great job!', 'Correct!', 'Goed zo!', 'Perfect!']) : 'Not quite';
+  $('shA').textContent = ok ? `${v.inf} · ${v.imp.join(' / ')} · ${v.impP.join(' / ')} · ${AUX[v.aux]} ${v.pp}` : 'Correct answer: ' + answer;
+  $('shS').textContent = ok ? TT(v.en, v.be, v.ru) : `${v.inf} · ${v.imp.join(' / ')} · ${v.impP.join(' / ')} · ${AUX[v.aux]} ${v.pp} (${TT(v.en, v.be, v.ru)})`;
+  $('shSay').dataset.say = formsLine(v);
+  sheet.className = 'sheet on ' + (ok ? 'ok' : 'no');
+  $('foot').style.visibility = 'hidden';
+  open = true;
+  topbar();
+}
+function next() {
+  open = false;
+  sheet.className = 'sheet';
+  $('foot').style.visibility = '';
+  S.pos++;
+  if (S.pos >= S.q.length) S.done = true;
+  render(true);
+}
+function finish() {
+  const acc = S.n ? Math.round(S.ok / S.n * 100) : 100;
+  stage.innerHTML = `<div class="big">
+    <svg class="medal" viewBox="0 0 128 128"><circle cx="64" cy="64" r="60" fill="#ff7a00"/><circle cx="64" cy="64" r="46" fill="#fff" opacity=".2"/><path d="M40 66l16 16 32-36" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <h1>Lesson complete!</h1><p class="en">${P.dayXp >= GOAL ? 'Daily goal reached. Lekker bezig!' : `${GOAL - P.dayXp} XP to go for today's goal`}</p>
+    <div class="tiles"><div class="tile"><b>${S.xp}</b><span>XP earned</span></div><div class="tile"><b>${acc}%</b><span>accuracy</span></div><div class="tile"><b>${streakNow()}</b><span>day streak</span></div></div>
+    </div>`;
+  check.textContent = 'Keep going'; check.disabled = false;
+}
+
+// ---------- stats screen ----------
+function stats() {
+  const vals = V.map(rec);
+  $('sStreak').textContent = streakNow();
+  $('sLearn').textContent = vals.filter(Boolean).length + ' / ' + V.length;
+  $('sMaster').textContent = vals.filter(r => r && r.b >= 5).length;
+  const dx = P.day === today() ? P.dayXp : 0;
+  $('sGoal').textContent = `${dx} / ${GOAL} XP`;
+  $('sGoalBar').style.width = Math.min(100, dx / GOAL * 100) + '%';
+  document.querySelectorAll('#mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === P.mode));
+  document.querySelectorAll('#lang button').forEach(b => b.setAttribute('aria-pressed', TL().includes(b.dataset.l)));
+  list();
+}
+function list() {
+  const q = norm($('find').value);
+  $('list').innerHTML = V.filter(v => !q || (v.inf + ' ' + v.imp + ' ' + v.pp + ' ' + v.en + ' ' + v.be + ' ' + v.ru).toLowerCase().includes(q)).map(v => {
+    const b = rec(v) ? rec(v).b : -1;
+    return `<li data-say="${esc(formsLine(v))}"><span class="f" lang="nl">${esc(v.inf)} <i>· ${esc(v.imp.join('/'))} · ${esc(AUX[v.aux])} ${esc(v.pp)}</i></span><span class="e">${esc(TT(v.en, v.be, v.ru))}</span><span class="dots" aria-label="${b < 0 ? 'Not started' : 'Level ' + b + ' of 6'}">${[1,2,3,4,5,6].map(n => `<u class="${b >= n ? 'y' : ''}"></u>`).join('')}</span></li>`;
+  }).join('');
+}
+
+// ---------- events ----------
+check.addEventListener('click', () => { if (S.done) { S = build(); render(true); } else doCheck(); });
+$('next').addEventListener('click', next);
+stage.addEventListener('input', updateCheck);
+stage.addEventListener('click', e => {
+  if (e.target.closest('#hint')) {
+    const it = S.q[S.pos]; if (open || !it || it.t === 'intro') return;
+    it.h = Math.min(2, (it.h || 0) + 1); showHints(); updateCheck();
+    const nx = [...stage.querySelectorAll('input')].find(i => !i.value.trim()); if (nx) nx.focus({preventScroll:true});
+    return;
+  }
+  const o = e.target.closest('.opt');
+  if (o && !o.disabled) { choice = o.dataset.o; stage.querySelectorAll('.opt').forEach(b => b.setAttribute('aria-pressed', b === o)); speak(choice.split(' · ').join(', ')); updateCheck(); }
+});
+document.addEventListener('click', e => { const s = e.target.closest('[data-say]'); if (s && !e.target.closest('.opt')) speak(s.dataset.say); });
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || !$('stats').hidden) return;
+  if (open) { e.preventDefault(); next(); return; }
+  if (e.target.tagName === 'INPUT' && stage.contains(e.target)) { const ins = [...stage.querySelectorAll('input')], nx = ins.slice(ins.indexOf(e.target) + 1).find(i => !i.value.trim()); if (nx) { e.preventDefault(); nx.focus(); return; } }
+  if (!check.disabled) { e.preventDefault(); check.click(); }
+});
+function closeStats() { $('stats').hidden = true; $('confirm').classList.remove('on'); topbar(); if (TG) TG.BackButton.hide(); }
+$('menu').addEventListener('click', () => { stats(); $('stats').hidden = false; $('stats').scrollTop = 0; if (TG) TG.BackButton.show(); });
+$('back').addEventListener('click', closeStats);
+$('find').addEventListener('input', list);
+$('mode').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  P.mode = b.dataset.m; persist(); stats();
+  if (!S.ans || S.done) { S = build(); render(false); }
+});
+$('lang').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.l, t = TL(); const n = t.includes(k) ? t.filter(x => x !== k) : t.concat(k); if (!n.length) return; P.tl = n; persist(); stats(); if (!open) render(false); });
+$('reset').addEventListener('click', () => $('confirm').classList.add('on'));
+$('rNo').addEventListener('click', () => $('confirm').classList.remove('on'));
+$('rYes').addEventListener('click', () => { const m = P.mode, u = P.u; P = blank(); P.mode = m; P.u = u; persist(); $('confirm').classList.remove('on'); S = build(); render(false); stats(); });
+
+// ---------- boot ----------
+if (TG) {
+  const theme = () => document.documentElement.dataset.theme = TG.colorScheme === 'dark' ? 'dark' : 'light';
+  theme(); TG.onEvent('themeChanged', theme);
+  try { TG.setHeaderColor('bg_color'); TG.setBackgroundColor('bg_color'); } catch (e) {}
+  TG.ready(); TG.expand();
+  try { if (TG.isVersionAtLeast('7.7')) TG.disableVerticalSwipes(); } catch (e) {}
+  TG.BackButton.onClick(closeStats);
+}
+if ('speechSynthesis' in window) { findVoice(); speechSynthesis.addEventListener && speechSynthesis.addEventListener('voiceschanged', findVoice); }
+
+S = build();
+render(false);
+
+if (CS) {
+  pull().then(R => {
+    if (R === null) return;
+    const changed = merge(R);
+    synced = true;
+    $('sync').textContent = 'Progress is saved in your Telegram account, so it follows you to every device where you use Telegram.';
+    if (changed) {
+      try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {}
+      if (!S.ans && !open) { S = build(); render(false); } else topbar();
+    }
+    if (P.u > (R.u || 0)) push();
+  });
+}
+}
+</script>
+</body>
+</html>
